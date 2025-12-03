@@ -1,0 +1,25 @@
+version: "3.9"
+
+services:
+  bronze:
+    build: .
+    image: mon-pipeline:latest
+    command: ["python", "bronze_ingest.py"]
+    volumes:
+      - .:/app
+
+  silver:
+    image: mon-pipeline:latest
+    command: ["python", "silver_clean.py"]
+    volumes:
+      - .:/app
+    depends_on:
+      - bronze
+
+  gold:
+    image: mon-pipeline:latest
+    command: ["python", "gold_agg.py"]
+    volumes:
+      - .:/app
+    depends_on:
+      - silver
